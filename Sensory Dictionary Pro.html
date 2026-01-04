@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Sensory Dictionary - Dark Mode</title>
+    <style>
+        :root {
+            --color-think: #3ba5f5;
+            --color-decide: #e68161;
+            --color-act: #22c55e;
+            --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-family); background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%); color: #e0e6ed; line-height: 1.6; }
+        .container { max-width: 1800px; margin: 0 auto; padding: 24px; }
+        header { text-align: center; margin-bottom: 48px; padding: 40px 0; background: linear-gradient(135deg, rgba(59,130,246,0.15) 0%, rgba(34,197,94,0.15) 100%); border-radius: 16px; border: 1px solid rgba(59,130,246,0.3); }
+        h1 { font-size: 48px; font-weight: 700; margin-bottom: 12px; background: linear-gradient(135deg, var(--color-think) 0%, var(--color-act) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .subtitle { font-size: 20px; color: #b0b8c5; margin-bottom: 8px; }
+        .sensor-package { font-size: 16px; color: #8a92a8; font-style: italic; margin-bottom: 16px; }
+        .tagline { font-size: 16px; color: #8a92a8; font-style: italic; }
+        .stats { display: flex; justify-content: center; gap: 40px; margin-top: 32px; flex-wrap: wrap; }
+        .stat { text-align: center; }
+        .stat-number { font-size: 32px; font-weight: 700; margin-bottom: 4px; }
+        .stat-label { font-size: 14px; color: #8a92a8; }
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; padding: 20px; background: #141829; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); border: 1px solid rgba(59,130,246,0.2); }
+        label { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #e0e6ed; display: block; }
+        input[type="text"], select { padding: 12px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; font-family: var(--font-family); font-size: 14px; width: 100%; transition: all 0.2s ease; background: #1a202c; color: #e0e6ed; }
+        input[type="text"]:focus, select:focus { outline: none; border-color: var(--color-think); box-shadow: 0 0 0 3px rgba(59,130,246,0.2); }
+        .button-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        button { padding: 10px 16px; border: 2px solid rgba(255,255,255,0.1); border-radius: 8px; font-family: var(--font-family); font-size: 14px; font-weight: 600; cursor: pointer; background: #1a202c; color: #e0e6ed; transition: all 0.2s ease; }
+        button.active { color: white; border-color: var(--color-think); background: var(--color-think); }
+        button:nth-child(3).active { background: var(--color-decide); border-color: var(--color-decide); }
+        button:nth-child(4).active { background: var(--color-act); border-color: var(--color-act); }
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 24px; margin-bottom: 40px; }
+        .section-card { background: #141829; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.3); overflow: hidden; transition: all 0.3s ease; max-height: 90vh; overflow-y: auto; border: 1px solid rgba(255,255,255,0.05); }
+        .section-card:hover { box-shadow: 0 12px 32px rgba(0,0,0,0.5); }
+        .section-header { padding: 20px; font-weight: 700; font-size: 18px; color: white; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; position: sticky; top: 0; z-index: 10; }
+        .section-header.think { background: linear-gradient(135deg, var(--color-think) 0%, #1d7480 100%); }
+        .section-header.decide { background: linear-gradient(135deg, var(--color-decide) 0%, #a84b2f 100%); }
+        .section-header.act { background: linear-gradient(135deg, var(--color-act) 0%, #157a3d 100%); }
+        .section-header:hover { filter: brightness(1.15); }
+        .toggle-icon { font-size: 20px; transition: transform 0.3s ease; }
+        .toggle-icon.collapsed { transform: rotate(-90deg); }
+        .section-count { font-size: 14px; opacity: 0.9; font-weight: 400; }
+        .section-content { padding: 20px; }
+        .section-content.hidden { display: none; }
+        .subcategory { margin-bottom: 28px; }
+        .subcategory-title { font-size: 13px; font-weight: 700; color: #8a92a8; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .items-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+        .item { padding: 12px; background: #1a202c; border-radius: 8px; font-size: 13px; cursor: pointer; transition: all 0.2s ease; border: 1px solid rgba(255,255,255,0.1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .item:hover { transform: translateX(4px); }
+        .item.think { background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); color: #8ac6ff; }
+        .item.think:hover { background: rgba(59,130,246,0.25); color: #b0d4ff; }
+        .item.decide { background: rgba(230,129,97,0.15); border-color: rgba(230,129,97,0.3); color: #ffb8a0; }
+        .item.decide:hover { background: rgba(230,129,97,0.25); color: #ffd4c4; }
+        .item.act { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.3); color: #7adf99; }
+        .item.act:hover { background: rgba(34,197,94,0.25); color: #9ef7b5; }
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1000; padding: 20px; overflow-y: auto; }
+        .modal.active { display: flex; align-items: flex-start; justify-content: center; padding-top: 60px; }
+        .modal-content { background: #141829; border-radius: 12px; padding: 32px; max-width: 700px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); }
+        .modal-close { background: none; border: none; font-size: 28px; float: right; cursor: pointer; color: #8a92a8; }
+        .modal-close:hover { color: #e0e6ed; }
+        .modal-title { font-size: 28px; font-weight: 700; margin: 16px 0 24px; color: #e0e6ed; }
+        .modal-category { display: inline-block; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 16px; color: white; }
+        .modal-category.think { background: var(--color-think); }
+        .modal-category.decide { background: var(--color-decide); }
+        .modal-category.act { background: var(--color-act); }
+        .modal-subcategory { font-size: 13px; color: #8a92a8; margin-bottom: 16px; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+        .modal-description { color: #b0b8c5; line-height: 1.9; font-size: 15px; }
+        footer { text-align: center; padding: 40px 20px; color: #8a92a8; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 60px; }
+        .footer-tagline { font-size: 16px; font-weight: 600; color: #b0b8c5; font-style: italic; margin-top: 12px; }
+        @media (max-width: 1024px) { .dashboard { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) { h1 { font-size: 36px; } .controls { grid-template-columns: 1fr; } .items-list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
+        .no-results { text-align: center; padding: 40px; color: #8a92a8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>The Sensory Dictionary</h1>
+            <p class="subtitle">A Continuous Collection of Senses</p>
+            <p class="sensor-package">The human 'sensor package' can be split into 3 categories...</p>
+            <p class="tagline">Awareness of these sensors in our everyday lives can help us properly assess ourselves and the world around us.</p>
+            <div class="stats">
+                <div class="stat"><div class="stat-number" style="color: var(--color-think);">71</div><div class="stat-label">How We Think</div></div>
+                <div class="stat"><div class="stat-number" style="color: var(--color-decide);">55</div><div class="stat-label">How We Decide</div></div>
+                <div class="stat"><div class="stat-number" style="color: var(--color-act);">205</div><div class="stat-label">How We Act</div></div>
+                <div class="stat"><div class="stat-number" style="color: #22c55e;">331</div><div class="stat-label">Total Dimensions</div></div>
+            </div>
+        </header>
+
+        <div class="controls">
+            <div>
+                <label for="searchInput">🔍 Search All 331 Dimensions + Descriptions</label>
+                <input type="text" id="searchInput" placeholder="Search names, keywords, or concepts..." autocomplete="off">
+            </div>
+            <div>
+                <label>Filter by Category</label>
+                <div class="button-group">
+                    <button class="btn-filter active" data-filter="all">All (331)</button>
+                    <button class="btn-filter" data-filter="think">Think (71)</button>
+                    <button class="btn-filter" data-filter="decide">Decide (55)</button>
+                    <button class="btn-filter" data-filter="act">Act (205)</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard" id="dashboard"></div>
+
+        <div class="modal" id="detailModal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+                <div id="modalBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p><strong>This is the Consciousness Renaissance</strong></p>
+        <p class="footer-tagline">A comprehensive map of human consciousness from raw sensory input to complex decision-making and action.</p>
+    </footer>
+
+    <script>
+        const sensoryData = {
+            think: {
+                name: "How We Think",
+                description: "Information intake, perception, and internal modeling",
+                count: 71,
+                subcategories: {
+                    "Physical Senses": {
+                        items: ["Balance (Equilibrioception)", "Body Awareness (Proprioception)", "Hunger", "Interoception (Internal Body States)", "Pain (Nociception)", "Pleasure", "Sight (Visual)", "Smell (Olfactory)", "Sound (Auditory)", "Taste (Gustatory)", "Temperature (Thermoception)", "Thirst", "Touch (Kinesthetic)", "Vibrations (Mechanoreception)"],
+                        descriptions: {
+                            "Balance (Equilibrioception)": "Your vestibular sense of physical equilibrium and spatial orientation in three-dimensional space. This system manages your body's position relative to gravity, detects acceleration and rotation, and coordinates with proprioceptive and visual systems to maintain stability. Essential for walking, running, and any coordinated movement. Dysfunction leads to vertigo and disorientation.",
+                            "Body Awareness (Proprioception)": "Your internal kinesthetic map of where your body is in space without visual input. Proprioceptors in muscles, tendons, and joints send constant feedback about limb position and movement. Allows you to touch your nose with eyes closed. Varies with training—athletes develop heightened proprioception. Critical for motor learning and skill development.",
+                            "Hunger": "The physiological signal indicating caloric and nutrient deficit. Mediated by hormones (ghrelin, leptin), blood glucose, stomach distension, and metabolic rate. More than stomach growling—it's a complex signal involving the hypothalamus, gut bacteria, and circadian rhythms. Affects mood, focus, decision-making, and social behavior. Can disconnect from actual need through habit or emotion.",
+                            "Pain (Nociception)": "Your body's protective warning system detecting tissue damage or threat. Nociceptors respond to harmful stimuli (heat, cold, pressure, chemicals). Serves multiple functions: immediate withdrawal reflex, motivation to protect the area, and behavioral learning about dangers. Chronic pain becomes maladaptive. Cultural and psychological factors significantly modulate pain perception.",
+                            "Pleasure": "The positive sensation of comfort, satisfaction, and reward activation. Mediated by dopamine, endorphins, and opioid receptors. Creates approach motivation and reinforces beneficial behaviors. Can become dysregulated through addiction. Exists on a spectrum from subtle contentment to intense euphoria. Essential for well-being but not the only measure of a good life.",
+                            "Sight (Visual)": "Your dominant sense for perceiving electromagnetic radiation in the visible spectrum. Processed through 30% of your cortex. Detects color, form, depth, motion, and spatial relationships. Highly plastic and culturally influenced in what you notice. Vision is reconstructive, not passive—your brain actively predicts and fills information based on expectation.",
+                            "Smell (Olfactory)": "Your chemical sense detecting airborne volatile compounds. Directly connected to the limbic system (memory and emotion), bypassing the thalamus unlike other senses. One smell can evoke powerful memories. Humans have ~400 olfactory receptor types. Directly influences mood, appetite, sexual attraction, and danger detection.",
+                            "Sound (Auditory)": "Your sense of mechanical vibrations in air or water. Processes frequency (pitch), volume, duration, and direction. Critical for language, music, social communication, and environmental awareness. Hearing loss has profound impacts on cognition and mental health. Your brain uses subtle timing between ears to localize sound sources.",
+                            "Taste (Gustatory)": "Your chemical sense of dissolved compounds in food and drink. Only five basic tastes (sweet, salty, sour, bitter, umami) but creates thousands of flavors in combination with smell. Acts as gatekeeper—sweet/umami attract energy-rich foods, bitter/sour can warn of toxins. Highly conditionable and culturally shaped.",
+                            "Temperature (Thermoception)": "Your sense of thermal conditions on skin and internally. Separate warm and cold receptors create temperature sensation. Critical for thermoregulation—maintaining core body temperature. Affects comfort, energy expenditure, and behavior. Paradoxical heat sensation (cold + warmth = burning) shows how sensory signals are interpreted by the brain.",
+                            "Thirst": "Your body's signal to restore fluid balance and electrolytes. Regulated by osmolarity (saltiness of blood), blood volume, and blood pressure. Can dissociate from actual needs—you don't feel thirsty during cold dehydration, or feel thirsty without needing water. Driven by multiple systems beyond the hypothalamus.",
+                            "Touch (Kinesthetic)": "Your sense of tactile sensation including pressure, vibration, texture, and light touch. Processed through multiple receptor types. Crucial for fine motor control, object recognition, and social connection (touch releases oxytocin). Touch deprivation has severe psychological and developmental consequences.",
+                            "Vibrations (Mechanoreception)": "Your sensitivity to rapid oscillations and vibrations at various frequencies. Detected through specialized mechanoreceptors. Important for sensing texture details and detecting environmental vibrations. Some research suggests sensitivity to energetic/vibrational awareness. Frequency range varies by individual and body location.",
+                            "Interoception (Internal Body States)": "Your foundational sense of internal body conditions beyond hunger/thirst. Includes awareness of your heartbeat, breathing patterns, gut feelings, organ sensations, and overall internal state. Directly connected to emotional awareness and somatic intelligence. Interoceptive accuracy varies widely and can be trained. Critical for emotional regulation and self-awareness."
+                        }
+                    },
+                    "Temporal & Relational Senses": {
+                        items: ["Change (Movement)", "History", "Proximity", "Relationships", "Season", "Status", "Territory", "Time"],
+                        descriptions: {
+                            "Change (Movement)": "Your perception of transformation and transition across time and space. Recognizes shifts in circumstances, relationships, and internal states. The fundamental awareness that nothing is static. Essential for adaptation and learning. Manifests as either comfort with fluidity or anxiety about instability depending on temperament and experience.",
+                            "History": "Your sense of past events, causation over time, and how previous experiences shape current reality. Includes personal memory, collective cultural memory, and learned patterns. Ability to learn from history is cognitive and existential. Forgetting or denying history repeats it; honoring history contextualizes present choices.",
+                            "Proximity": "Your awareness of distance and closeness—both physical and emotional. Affects comfort zones (varies culturally), intimacy levels, power dynamics, and safety feelings. Edward Hall's proxemics identified four distance zones: intimate, personal, social, public. Shapes whether you feel crowded, safe, connected, or isolated.",
+                            "Relationships": "Your sense of connection and interdependence between entities. How people, concepts, ideas, and events relate and influence each other. Includes understanding role relationships and systemic connections. Mature relationships require holding paradoxes and complexity.",
+                            "Season": "Your sense of cyclical time and natural rhythms. Includes seasonal changes affecting light, temperature, food availability, and psychology. Also refers to rhythms within your own life: seasons of growth, dormancy, intensity, and rest. Seasonal affective disorder shows how seasons affect mood and energy.",
+                            "Status": "Your awareness of rank, position, hierarchy, and social standing. Both your own and others' relative to you. Status concerns drive much human behavior consciously and unconsciously. Can be based on wealth, education, appearance, accomplishments, or family lineage. Status anxiety influences decisions in subtle ways.",
+                            "Territory": "Your sense of claimed or belonging space at multiple scales: personal space, home, workplace, neighborhood, nation. Includes both physical boundaries and psychological ownership. Both animals and humans defend territory. Your territory is where you feel safe, in control, and able to express yourself.",
+                            "Time": "Your perception of duration, sequencing, and temporal flow. Awareness of past, present, and future. Subjective time speeds when engaged and slows when bored. Different cultures relate to time differently (monochronic vs polychronic). Perhaps the most fundamental dimension of human consciousness."
+                        }
+                    },
+                    "Cognitive & Abstract Senses": {
+                        items: ["Analysis", "Awareness", "Cause and Effect", "Discernment (Cognitive Dissonance)", "Integration", "Interpretation / Translation", "Inversion", "Language", "Math", "Modularity / Compartmentalization", "Narrative", "Observation", "Pattern Recognition / Matching", "Science", "Symmetry"],
+                        descriptions: {
+                            "Analysis": "Your ability to decompose complex wholes into component parts and examine their relationships and functions. Requires sustained attention, logical thinking, and systematic methodology. Can become paralyzing (analysis paralysis) or overly reductionist (missing the forest for the trees). Analytical thinking balanced with intuition creates wisdom.",
+                            "Awareness": "Your capacity for consciousness, attention, and noticing. The foundational capacity making all other cognition possible. Exists on a spectrum from fully unconscious to highly conscious. Meditation practices develop metacognitive awareness of awareness itself.",
+                            "Cause and Effect": "Your sense of causality—how actions lead to consequences in chains. Fundamental to how humans make sense of reality. Humans frequently mistake correlation for causation and see causal patterns where none exist. Complexity science shows causation is often non-linear, delayed, and bidirectional.",
+                            "Discernment (Cognitive Dissonance)": "Your ability to notice contradictions, inconsistencies, and competing truths. Recognition when beliefs, values, or observations conflict. Creates psychological tension driving either change or defensive rationalization. Mature discernment holds paradox without collapsing into simplistic resolution.",
+                            "Integration": "Your ability to synthesize disparate parts into coherent wholes and create meaningful unity from diversity. Opposite of fragmentation. Involves cross-domain thinking and seeing connections others miss. Psychological integration (of shadow, trauma, different self-parts) is a developmental goal.",
+                            "Interpretation / Translation": "Your ability to convert information from one form to another. Understanding across languages, mediums, and contexts. Includes literal translation and metaphorical translation (explaining abstract concepts through concrete analogies). All understanding involves some act of translation into existing mental models.",
+                            "Inversion": "Your ability to flip perspectives, reverse assumptions, and see situations from opposite angles. Critical for innovation and problem-solving. Useful for understanding counter-intuitive truths and breaking free from habitual thinking. Reveals hidden assumptions and blind spots.",
+                            "Language": "Your sense of symbolic communication, grammar, semantics, and meaning-making through words. Language both reflects and shapes thought (Sapir-Whorf hypothesis). Can clarify or obfuscate. Linguistic competence varies (vocabulary range, articulation, metaphorical sophistication). How humans externalize and share internal experience.",
+                            "Math": "Your sense of quantity, relationships, patterns, ratios, and abstract numerical thinking. Includes number sense (estimating quantity) and logical relationships. Mathematical thinking reveals hidden patterns and enables prediction. Math anxiety can block access to mathematical thinking despite inherent capacity.",
+                            "Modularity / Compartmentalization": "Your ability to organize information, emotions, or functions into separate, manageable units. Allows focus on one domain without interference from others. Can be adaptive (compartmentalizing work stress at home) or maladaptive (splitting off trauma). Integration involves connecting compartments.",
+                            "Narrative": "Your sense of story structure, meaning-making through narrative, and emotional arcs. Humans understand experience through stories more readily than abstract facts. Your life narrative (the story you tell about who you are) profoundly shapes identity and behavior. Narrative therapy recognizes that changing your story changes your life.",
+                            "Observation": "Your ability to notice details, patterns, and subtle information in your environment and experience. Acute observation is trainable through mindfulness, journaling, and drawing. Determines what data you have for decision-making. Selective attention means you consciously observe only a tiny fraction of available information.",
+                            "Pattern Recognition / Matching": "Your ability to identify recurring structures, similarities, and predictable sequences. Your brain is a pattern-recognition machine. Enables learning and prediction but can create false patterns (apophenia). Expertise in any domain is largely pattern recognition developed through experience.",
+                            "Science": "Your sense of empirical investigation, hypothesis testing, and evidence-based reasoning. The scientific method requires humility—willingness to be wrong and update beliefs based on evidence. Science is a process of reducing uncertainty, not reaching absolute truth. Scientific literacy involves evaluating evidence quality.",
+                            "Symmetry": "Your perception of balance, proportion, and mirror-like correspondence. Humans find symmetry beautiful and associate it with health and genetic fitness. Appears throughout nature and mathematics. Asymmetry feels unsettling but can be dynamic and interesting. Psychological symmetry refers to balance between giving and receiving."
+                        }
+                    },
+                    "Embodied Sensations & States": {
+                        items: ["Acceleration", "Color", "Electromagnetism", "Energy", "Gravity", "Grounding", "Humidity", "Inflammation", "Pheromones (Hormones)", "Pressure", "Relaxation", "Rotation", "Satiation", "Sleep", "Stress", "Stretch", "Visibility", "Weather"],
+                        descriptions: {
+                            "Acceleration": "Your sense of change in velocity—speeding up, slowing down, directional shifts. Felt in your body and inner ear. Creates physical and psychological responses (adrenaline, excitement, fear). Athletes and pilots develop refined awareness of acceleration.",
+                            "Color": "Your perception of light wavelengths and their corresponding hues. Conveys emotion, information, and meaning. Color associations are partly innate and partly culturally conditioned. Color psychology affects mood and behavior profoundly.",
+                            "Electromagnetism": "Your subtle sense of electromagnetic fields. Emerging research suggests humans may have latent sensitivity. Some people report feeling electromagnetic fields; evidence is still debated.",
+                            "Energy": "Your felt sense of vitality, activation, and motivational arousal. Both physical and psychological. Affected by sleep, nutrition, exercise, stress, and emotional state. Can be dysregulated through illness or burnout.",
+                            "Gravity": "Your sense of gravitational pull, weight, and downward force. Affects posture, movement, and spatial awareness. Astronauts experience profound changes in subjective experience under zero gravity.",
+                            "Grounding": "Your felt sense of stability, connection to earth, and security. Both physical and psychological. Practices like earthing claim to ground people literally through contact with earth's energy.",
+                            "Humidity": "Your perception of moisture in the air affecting comfort and breathing. Affects mood and energy. Extreme humidity impairs thermoregulation and comfort.",
+                            "Inflammation": "Your sense of internal swelling, heat, and immune response. Manifests as pain, stiffness, or general malaise. Chronic inflammation affects mood, cognition, and overall well-being.",
+                            "Pheromones (Hormones)": "Your chemical sensitivity to pheromones and hormonal signals. May influence mood, attraction, and social perception. Human pheromone research is still debated.",
+                            "Pressure": "Your sense of force applied to your body. Includes atmospheric pressure, physical touch pressure, and emotional pressure. Pressure affects physiological and psychological states.",
+                            "Relaxation": "Your sense of ease, tension release, and parasympathetic activation. Opposite of stress activation. Essential for recovery and well-being.",
+                            "Rotation": "Your sense of spinning and rotational movement. Detected by the vestibular system. Can cause pleasant sensations or vertigo depending on speed and expectation.",
+                            "Satiation": "Your sense of fullness, completion, and having enough. Extends beyond food to emotional and psychological fulfillment. Important for satisfaction and contentment.",
+                            "Sleep": "Your sense of rest cycles and circadian rhythms. Your body's need for recuperation. Sleep deprivation profoundly affects cognition, emotion, and health.",
+                            "Stress": "Your sense of strain, pressure, and activation in response to demands. Can be acute or chronic. Chronic stress has severe health consequences.",
+                            "Stretch": "Your sense of muscles, fascia, and connective tissue lengthening and extending. Pleasurable when done consciously. Important for flexibility and body awareness.",
+                            "Visibility": "Your sense of being seen or hidden. Both psychological and literal. Affects how you present yourself and feel about your place in social space.",
+                            "Weather": "Your perception of atmospheric conditions and their effects on mood, energy, and environment. Affects behavior, mood, and physical comfort profoundly."
+                        }
+                    },
+                    "Perception of Self & Being": {
+                        items: ["Body Awareness", "Consciousness vs Unconscious", "Introspection", "Mental Capacity", "Presence", "Reflection", "Self / Identity", "Self Awareness", "Sentience"],
+                        descriptions: {
+                            "Self / Identity": "Your core sense of who you are. Continuity of personality, values, and characteristics that define you. Relatively stable but can shift with major life experiences, trauma, or deliberate work.",
+                            "Self Awareness": "Your capacity to observe yourself objectively. Metacognition—thinking about your own thinking. Develops with age and intentional practice. Varies across individuals and cultures.",
+                            "Introspection": "Your ability to examine your own thoughts, feelings, and motivations. Internal reflection and self-inquiry. Can provide insight or lead to rumination if excessive.",
+                            "Mental Capacity": "Your sense of cognitive resources available. Attention span, working memory, processing speed, and mental energy. Affected by sleep, stress, nutrition, and health.",
+                            "Presence": "Your sense of being fully here, now, and engaged. Opposite of dissociation or absent-mindedness. Mindfulness practices develop presence.",
+                            "Reflection": "Your ability to look back, review, and extract meaning from experience. Essential for learning and growth. Journaling and contemplation facilitate reflection.",
+                            "Body Awareness": "Your awareness of your physical form and sensations throughout the day. The felt sense of your body. Can be enhanced through yoga, dance, and somatic practices.",
+                            "Consciousness vs Unconscious": "Your awareness of what's in your conscious mind versus what operates outside awareness. Recognizing automatic vs deliberate processes. Much of human behavior operates unconsciously.",
+                            "Sentience": "Your sense of being a conscious, feeling entity capable of subjective experience. The sense of 'I am' and 'I feel'. Central to your sense of personhood."
+                        }
+                    },
+                    "Intuitive & Subtle Senses": {
+                        items: ["Anticipation", "Authenticity Detection (Truth Sensing)", "Instinct", "Intuition", "Opportunity (Recognition)", "Psychic Capacity (Clairaudience, Clairsentience, Clairvoyance)", "Risk", "Subliminal Messaging", "Timing"],
+                        descriptions: {
+                            "Authenticity Detection (Truth Sensing)": "Your ability to sense when someone is being real versus performing, or when a story feels true even if you can't logically prove it. Bullshit detection—your somatic nervous system knows something is misaligned before your conscious mind can explain why. Based on microexpressions, tone shifts, energetic incongruence, and embodied pattern recognition. Essential skill in modern information-saturated world. Develops through attunement and honest feedback.",
+                            "Anticipation": "Your sense of what's coming. Prediction based on pattern recognition, often felt before conscious realization. Your brain is constantly predicting based on learned patterns.",
+                            "Instinct": "Your innate, automatic responses to situations. Pre-cognitive wisdom from evolution and embodied learning. Often reliable but can be triggered by false alarms.",
+                            "Intuition": "Your immediate knowing without logical reasoning. Rapid pattern matching beyond conscious awareness. Often reliable when developed in domains of expertise.",
+                            "Opportunity (Recognition)": "Your ability to notice openings and favorable conditions. Spotting what others miss. Developed through attention, knowledge, and pattern recognition.",
+                            "Psychic Capacity (Clairaudience, Clairsentience, Clairvoyance)": "Extended sensing beyond conventional senses. Clear-hearing, clear-feeling, clear-seeing at subtle levels. Scientifically controversial but reported by many cultures.",
+                            "Risk": "Your sense of danger and likelihood of adverse outcomes. Can be accurate or biased by fear and past experience. Risk assessment varies individually and culturally.",
+                            "Subliminal Messaging": "Your perception of information below conscious threshold. What your unconscious mind picks up. Your brain processes far more information than reaches consciousness.",
+                            "Timing": "Your sense of when things should happen. Rhythm, tempo, and optimal moments for action. Developed through practice and attunement to natural cycles."
+                        }
+                    }
+                }
+            },
+            decide: {
+                name: "How We Decide",
+                description: "Contrasts, value judgments, and interpretive frames - 55 dimensions",
+                count: 55,
+                subcategories: {
+                    "Core Contrasts": {
+                        items: ["Abundance vs Scarcity", "Acceptance vs Rejection", "Certainty vs Uncertainty", "Chaos vs Order", "Comfort with Paradox vs Black & White", "Completeness vs Emptiness", "Optimism vs Pessimism", "Safety vs Danger"],
+                        descriptions: {
+                            "Abundance vs Scarcity": "Whether you perceive resources, opportunities, and possibilities as plentiful or limited. Shapes spending, sharing, and risk-taking behavior. Scarcity mindset can become self-perpetuating.",
+                            "Acceptance vs Rejection": "Whether you lean toward accepting situations/people as they are or rejecting what doesn't fit your standards. Affects relationships and stress levels.",
+                            "Certainty vs Uncertainty": "Your tolerance for known vs unknown. Drives need for control, planning, and information. High need for certainty can paralyze decision-making.",
+                            "Chaos vs Order": "Your perception of randomness vs structure. Preference for tidiness, predictability, and organization. Affects stress and comfort levels.",
+                            "Completeness vs Emptiness": "Whether situations feel whole and satisfying or lacking and hollow. Affects satisfaction and fulfillment.",
+                            "Optimism vs Pessimism": "Your default assumption about future outcomes. Glass half-full orientation. Affects motivation and resilience.",
+                            "Safety vs Danger": "Your perception of threat level and security. How risk awareness shapes choices. Can be realistic or anxiety-driven.",
+                            "Comfort with Paradox vs Black & White": "Whether you can hold contradictory truths simultaneously or need to collapse complexity into binary choices. Mature decision-making requires tolerating paradox. The ability to think 'both/and' instead of 'either/or'. Affects flexibility, wisdom, and relationship depth."
+                        }
+                    },
+                    "Philosophical & Worldview Contrasts": {
+                        items: ["Absoluteness vs Relativity", "Causation vs Correlation", "Conservatism vs Liberalism (Progressivism)", "Empirical vs Experiential Knowing", "Fixed Mindset vs Growth Mindset", "Hardware vs Software", "Left vs Right", "Macro vs Micro (Big vs Small)", "Nature vs Nurture", "Objectivity vs Subjectivity", "Organic vs Inorganic", "Particles vs Waves (Mass vs Energy)", "Realism vs Idealism", "Reductionism vs Holism", "Theory vs Application"],
+                        descriptions: {
+                            "Absoluteness vs Relativity": "Whether you see truths as fixed and universal or contextual and dependent on perspective. Affects moral thinking and flexibility.",
+                            "Causation vs Correlation": "Whether connected events have causal relationships or are merely correlated. Affects accuracy of understanding.",
+                            "Conservatism vs Liberalism (Progressivism)": "Whether you favor tradition and gradual change or innovation and rapid transformation. Fundamental political orientation.",
+                            "Hardware vs Software": "Whether outcomes depend on material/physical factors or mental/informational ones. Affects how you approach problems.",
+                            "Left vs Right": "Your orientation in physical or political/ideological space. Affects navigation and political worldview.",
+                            "Macro vs Micro (Big vs Small)": "Whether you focus on large systems and long-term patterns or details and immediate effects. Affects how you approach problems.",
+                            "Nature vs Nurture": "Whether outcomes come from inherent/genetic factors or environmental/learned ones. Affects how you view human potential.",
+                            "Objectivity vs Subjectivity": "Whether you lean toward observable facts or personal perspectives. Affects how you gather information.",
+                            "Organic vs Inorganic": "Whether you see things as living/natural or constructed/artificial. Affects preferences and values.",
+                            "Particles vs Waves (Mass vs Energy)": "Whether you understand reality as discrete objects or continuous fields. Affects scientific worldview.",
+                            "Realism vs Idealism": "Whether you focus on what is or what could/should be. Affects motivation and satisfaction.",
+                            "Reductionism vs Holism": "Whether you understand by breaking parts or see systems as whole. Affects approach to understanding.",
+                            "Theory vs Application": "Whether you prefer abstract knowledge or practical implementation. Affects career choices and interests.",
+                            "Empirical vs Experiential Knowing": "Whether you trust data and objective evidence or your own lived experience and intuitive knowing. How you validate truth. Both have limits; integration creates wisdom.",
+                            "Fixed Mindset vs Growth Mindset": "Whether you believe abilities are innate and unchangeable or can be developed through effort and learning. Carol Dweck's foundational concept. Affects motivation, resilience, and willingness to take on challenges."
+                        }
+                    },
+                    "Relational & Social Contrasts": {
+                        items: ["Collectivism vs Individualism", "Competitive vs Creative", "Divine Masculine vs Divine Feminine", "Divisiveness vs Centrism", "Domination vs Submission", "Gay vs Straight", "Giving vs Receiving", "Internal vs External Validation", "Internal vs External World", "Interpersonal vs Intrapersonal", "Introversion vs Extroversion"],
+                        descriptions: {
+                            "Collectivism vs Individualism": "Whether you prioritize group harmony or personal autonomy. Fundamental cultural orientation.",
+                            "Competitive vs Creative": "Whether you lean toward winning/defeating others or generating novel solutions. Affects how you engage with challenges.",
+                            "Divine Masculine vs Divine Feminine": "Whether you embody assertive/receptive, action/being, or penetrating/containing energies. Transcends gender.",
+                            "Divisiveness vs Centrism": "Whether you see issues in stark polarities or seek middle ground. Affects political and moral thinking.",
+                            "Domination vs Submission": "Whether you tend toward control/power or deference/cooperation. Affects relationships and roles.",
+                            "Gay vs Straight": "Your sexual orientation and attraction patterns. Fundamental aspect of identity.",
+                            "Giving vs Receiving": "Whether you're more comfortable offering or accepting. Affects relationship balance.",
+                            "Internal vs External Validation": "Whether your sense of worth comes from within or from others' approval. Affects self-esteem and behavior.",
+                            "Internal vs External World": "Whether your focus and energy is directed inward or outward. Affects engagement with life.",
+                            "Interpersonal vs Intrapersonal": "Whether you're energized by interaction or internal reflection. Affects social needs.",
+                            "Introversion vs Extroversion": "Whether you draw energy from solitude or social engagement. Fundamental personality trait."
+                        }
+                    },
+                    "Quality & Energy Contrasts": {
+                        items: ["Constructive vs Destructive", "Friction vs Flow", "Hot vs Cold", "Material vs Immaterial (Ethereal)", "Positive vs Negative Energy", "Rough vs Smooth", "Stimulus vs Response"],
+                        descriptions: {
+                            "Constructive vs Destructive": "Whether actions build up or tear down. Creative vs corrosive impact. Affects legacy and relationships.",
+                            "Friction vs Flow": "Whether progress feels resistant/difficult or smooth/effortless. Affects motivation and satisfaction.",
+                            "Hot vs Cold": "Emotional temperature—passionate intensity vs cool detachment. Affects how you relate to others.",
+                            "Material vs Immaterial (Ethereal)": "Whether you prioritize tangible/physical or intangible/spiritual. Affects values and life choices.",
+                            "Positive vs Negative Energy": "Whether your baseline mood and outlook is uplifting or draining. Affects how you impact others.",
+                            "Rough vs Smooth": "Whether interactions and outcomes feel jagged/harsh or polished/gentle. Affects comfort and satisfaction.",
+                            "Stimulus vs Response": "Whether you focus on external triggers or your own reaction and responsibility. Affects agency and empowerment."
+                        }
+                    },
+                    "Character & Capacity Contrasts": {
+                        items: ["Competency vs Incompetency", "Courage vs Fear", "Dependency vs Independency", "General vs Specific", "Happy vs Sad", "Proactive vs Reactive", "Strength vs Fragility"],
+                        descriptions: {
+                            "Competency vs Incompetency": "Whether you assess yourself and others as capable or lacking ability. Affects confidence and expectations.",
+                            "Courage vs Fear": "Whether you face challenges with boldness or hesitation. Affects what risks you take.",
+                            "Dependency vs Independency": "Whether you lean on others or self-reliance. Affects relationships and resilience.",
+                            "General vs Specific": "Whether you prefer broad categories and generalizations or details and specificity. Affects learning style.",
+                            "Happy vs Sad": "Your baseline emotional set point. Contentment vs melancholy. Relatively stable but can shift.",
+                            "Proactive vs Reactive": "Whether you initiate or respond to circumstances. Affects how you shape your life.",
+                            "Strength vs Fragility": "Whether you see yourself and world as robust or delicate. Affects resilience and risk-taking."
+                        }
+                    },
+                    "Psychological & Conditional Contrasts": {
+                        items: ["Acceptable vs Unacceptable", "Aesthetics / Beauty (Perfection vs Imperfection)", "All or Nothing", "Attraction vs Repulsion", "Conditional vs Unconditional", "Interest vs Indifference", "Logic vs Emotion", "Malleability vs Structure", "Morality", "Normality vs Abnormality", "Respect vs Contempt", "Riches vs Poverty", "Right vs Wrong", "Transience vs Permanence", "Victory vs Defeat", "Yin vs Yang"],
+                        descriptions: {
+                            "Acceptable vs Unacceptable": "Your boundaries for what you can tolerate or permit. Defines your values and limits.",
+                            "Aesthetics / Beauty (Perfection vs Imperfection)": "Whether you seek polish and refinement or appreciate rawness and flaws. Affects aesthetic preferences.",
+                            "All or Nothing": "Whether you see situations as binary or existing on a spectrum. Affects flexibility and tolerance.",
+                            "Attraction vs Repulsion": "Whether you're drawn toward or pushed away from people, ideas, or experiences. Affects choices.",
+                            "Conditional vs Unconditional": "Whether you love and accept based on conditions or as inherent worth. Affects relationship depth.",
+                            "Interest vs Indifference": "Whether you're engaged and curious or detached and apathetic. Affects engagement with life.",
+                            "Logic vs Emotion": "Whether you prioritize rational analysis or feeling and intuition. Affects decision-making.",
+                            "Malleability vs Structure": "Whether you see things as changeable or fixed. Affects motivation and adaptability.",
+                            "Morality": "Your sense of right and wrong. Ethical framework and values. Foundation of character.",
+                            "Normality vs Abnormality": "What you perceive as standard or deviant. Affects judgment and acceptance.",
+                            "Respect vs Contempt": "Your default stance toward people and ideas. Honor vs dismissal. Affects relationships.",
+                            "Riches vs Poverty": "Your perception of abundance or lack in resources and opportunity. Affects financial and life choices.",
+                            "Right vs Wrong": "Your ability to distinguish between good and bad choices. Moral clarity.",
+                            "Transience vs Permanence": "Whether you see things as temporary or lasting. Affects attachment and priorities.",
+                            "Victory vs Defeat": "Whether you anticipate winning or losing outcomes. Affects motivation and resilience.",
+                            "Yin vs Yang": "Balance between receptive/active, feminine/masculine, dark/light principles. Fundamental life philosophy."
+                        }
+                    }
+                }
+            },
+            act: {
+                name: "How We Act",
+                description: "Traits, drives, behaviors, and capacities that move action - 205 dimensions",
+                count: 205,
+                subcategories: {
+                    "Cognitive & Creative Capacities": {
+                        items: ["Analysis", "Artistry / Design", "Creativity", "Curiosity", "Ideation", "Imagination", "Improvisation", "Inquisitiveness", "Intelligence", "Knowledge", "Novelty", "Reason", "Understanding / Comprehension", "Wisdom"],
+                        descriptions: {
+                            "Analysis": "Your systematic examination and breakdown of complex information to understand components and relationships. Requires sustained attention and logical thinking. Can become paralyzing (analysis paralysis) or overly reductionist. Best when balanced with intuition.",
+                            "Artistry / Design": "Your creative ability to compose, arrange, and create aesthetically meaningful experiences and objects. Expresses your unique vision and values. Requires technical skill and creative vision.",
+                            "Creativity": "Your capacity to generate novel ideas, combine existing elements in new ways, and imagine possibilities. Foundational for innovation. Can be trained and developed.",
+                            "Curiosity": "Your drive to explore, ask questions, and understand. Desire for knowledge and discovery. Natural in children; can be cultivated in adults. Essential for learning.",
+                            "Ideation": "Your ability to generate ideas, brainstorm, and develop concepts. Foundational for problem-solving and innovation. Best in groups; benefits from diverse perspectives.",
+                            "Imagination": "Your capacity to visualize, envision possibilities, and create mental imagery. Foundational for creativity and planning. Can be enhanced through practice.",
+                            "Improvisation": "Your ability to create spontaneously, adapt, and respond creatively in the moment. Requires quick thinking and confidence. Trainable through practice.",
+                            "Inquisitiveness": "Your tendency to wonder, question assumptions, and seek deeper understanding. Drives learning and discovery. Can be discouraged or cultivated.",
+                            "Intelligence": "Your cognitive capacity for learning, reasoning, problem-solving, and adaptation. Multiple types (analytical, creative, emotional, etc.). Developed through practice.",
+                            "Knowledge": "Your accumulated understanding, information, and intellectual capital. Built through education and experience. More valuable when integrated with wisdom.",
+                            "Novelty": "Your appreciation for and creation of new, original, and unprecedented things. Drives innovation. Can lead to restlessness if excessive.",
+                            "Reason": "Your ability to think logically, analyze evidence, and reach sound conclusions. Essential for good judgment. Works best with emotion, not against it.",
+                            "Understanding / Comprehension": "Your capacity to grasp meaning, see connections, and truly comprehend. Deeper than knowledge. Requires integration and reflection.",
+                            "Wisdom": "Your capacity for good judgment, seeing the bigger picture, and applying knowledge with discernment. Developed through experience and reflection. Highest form of intelligence."
+                        }
+                    },
+                    "Emotional & Relational Capacities": {
+                        items: ["Affection", "Altruism", "Belonging / Support", "Benevolence", "Compassion", "Contagion Susceptibility (Emotional Resonance)", "Connectedness", "Consent Sensing", "Decency", "Emotion (Empathy, Compartmentalization, Resiliency, Volatility)", "Forgiveness", "Generosity", "Gratitude", "Humility", "Love", "Loyalty", "Partnership / Friendship", "Relatableness", "Tolerance"],
+                        descriptions: {
+                            "Affection": "Your capacity to feel and express warmth, fondness, and tenderness toward others. Creates bonds and intimacy. Essential for healthy relationships.",
+                            "Altruism": "Your drive to help others, even at personal cost. Selfless concern for others. Can be limiting if excessive; balance needed.",
+                            "Belonging / Support": "Your sense of being part of community and receiving/giving support. Essential for mental health. Can be tribal or universal.",
+                            "Benevolence": "Your inclination toward kindness, generosity, and doing good. Character strength. Builds positive relationships.",
+                            "Compassion": "Your ability to feel empathy and be moved to help those suffering. Emotional intelligence. Can lead to compassion fatigue if not managed.",
+                            "Connectedness": "Your sense of being linked to others, nature, or something larger than yourself. Spiritual capacity. Essential for meaning-making.",
+                            "Decency": "Your commitment to basic human dignity, fairness, and respectful treatment. Character foundation. Universal across cultures.",
+                            "Emotion (Empathy, Compartmentalization, Resiliency, Volatility)": "Your capacity to feel, understand others' feelings, manage emotional states, and recover from difficulty. Emotional intelligence. Trainable.",
+                            "Forgiveness": "Your ability to release resentment and restore relationships after harm. Essential for healing. Often liberating for the forgiver.",
+                            "Generosity": "Your willingness to give time, resources, and attention freely. Creates abundance mindset. Reciprocal in relationships.",
+                            "Gratitude": "Your ability to recognize and appreciate what you've received. Profound for well-being. Gratitude practices enhance life satisfaction.",
+                            "Humility": "Your capacity to acknowledge limitations, admit mistakes, and not overstate importance. Character strength. Enables learning.",
+                            "Love": "Your capacity for deep affection, care, and commitment to others. Most powerful human force. Transcends romantic contexts.",
+                            "Loyalty": "Your steadfast commitment to people, groups, or principles. Character strength. Can become problematic if blind.",
+                            "Partnership / Friendship": "Your ability to create and maintain close, supportive relationships. Essential for well-being. Built through vulnerability and consistency.",
+                            "Relatableness": "Your ability to connect with others' experiences and be genuinely understood. Requires authentic self-expression.",
+                            "Tolerance": "Your ability to accept and respect differences without judgment. Essential for diverse societies. Can be learned.",
+                            "Consent Sensing": "Your ability to feel and recognize the difference between enthusiastic yes and polite compliance. Reading genuine interest versus tolerance. Sensing when someone is really in versus just going along. Essential for healthy relationships and ethical interaction. Both a somatic awareness and emotional intelligence capacity. Prevents harm and enables authentic connection.",
+                            "Contagion Susceptibility (Emotional Resonance)": "Your capacity to catch emotions and energy from others through mirror neurons and empathetic resonance. How much you absorb others' moods and states. Can be protective or draining depending on boundaries. Related to highly sensitive persons (HSP) and empathic abilities. Trainable through awareness and energetic boundaries."
+                        }
+                    },
+                    "Drive & Ambition": {
+                        items: ["Ambition", "Charisma", "Competitiveness", "Creative Momentum", "Desire", "Determination", "Energy", "Enthusiasm", "Intensity", "Magnetism", "Mastery", "Momentum", "Passion", "Play / Playfulness", "Power / Control", "Relentlessness (Tenacity / Perseverance)", "Talent", "Uniqueness"],
+                        descriptions: {
+                            "Ambition": "Your drive for achievement, success, and reaching higher goals. Motivates growth. Can become problematic if disconnected from values.",
+                            "Charisma": "Your magnetic personality and ability to inspire and attract others. Partly innate; partly trainable. Amplifies whatever you embody.",
+                            "Competitiveness": "Your drive to win, compare favorably, and exceed others. Can be healthy (motivation) or destructive (zero-sum thinking).",
+                            "Desire": "Your motivation toward what you want. Hunger for experience, growth, or outcomes. Energy for life.",
+                            "Determination": "Your persistence in pursuing goals despite obstacles. Character strength. Perseverance through difficulty.",
+                            "Energy": "Your vitality, activation level, and capacity for action. Affected by health, sleep, stress. Renewable through rest.",
+                            "Enthusiasm": "Your passionate interest and eagerness toward activities and goals. Contagious. Energizes others.",
+                            "Intensity": "Your capacity for deep focus, strong feeling, and concentrated effort. Can be productive or overwhelming.",
+                            "Magnetism": "Your attractive quality that draws people and opportunities toward you. Partly personal power; partly energetic.",
+                            "Mastery": "Your drive to develop expertise and achieve excellence in domains you choose. Growth orientation. Essential for fulfillment.",
+                            "Momentum": "Your ability to maintain progress and carry forward with increasing force. Built through consistent action.",
+                            "Passion": "Your intense, driving enthusiasm and deep commitment to what matters. Animates life. Requires balance.",
+                            "Power / Control": "Your desire to influence outcomes and direct situations. Can be healthy (agency) or problematic (domination).",
+                            "Relentlessness (Tenacity / Perseverance)": "Your unwillingness to quit despite setbacks. Unstoppable effort. Essential for long-term achievement.",
+                            "Talent": "Your natural ability and gift in particular areas. Developed through practice. Different from skill.",
+                            "Uniqueness": "Your individual distinction and what sets you apart. Expression of your authentic self. Valuable in increasingly homogeneous world.",
+                            "Creative Momentum": "Your ability to sense when creative flow is building versus depleting. The felt experience of creative saturation and the energetic momentum of a project. When you're in the zone versus when the well is running dry. Knowing when to push and when to rest creatively. Protects against burnout and maximizes creative output.",
+                            "Play / Playfulness": "Your capacity for non-productive joy, humor, frivolity, and spontaneous play. Distinct from humor as a skill—this is play as a fundamental capacity. Essential for psychological health, creativity, and resilience. Adults lose this; it's recoverable through intentional practice."
+                        }
+                    },
+                    "Virtue & Integrity": {
+                        items: ["Accountability", "Authenticity", "Character Development", "Chivalry", "Conscientiousness", "Discipline", "Faith / Trust", "Honesty", "Integrity", "Morality", "Nobility", "Professionalism", "Responsibility", "Work Ethic"],
+                        descriptions: {
+                            "Accountability": "Your willingness to take responsibility for your actions and their consequences. Character foundation. Builds trust.",
+                            "Authenticity": "Your alignment between internal truth and external expression. Being genuine. Essential for self-respect.",
+                            "Character Development": "Your commitment to growing, improving, and evolving your character. Lifelong work. Requires reflection and intention.",
+                            "Chivalry": "Your courteous, honorable conduct and respectful treatment of others. Transcends gender. Ethical behavior.",
+                            "Conscientiousness": "Your careful attention to duty, detail, and doing things right. Character strength. Builds reputation.",
+                            "Discipline": "Your ability to regulate behavior toward goals and delayed gratification. Trainable. Essential for achievement.",
+                            "Faith / Trust": "Your confidence in people, processes, or higher powers despite uncertainty. Enables vulnerability. Varies in object.",
+                            "Honesty": "Your commitment to truth-telling and integrity even when inconvenient. Character foundation. Builds trust.",
+                            "Integrity": "Your alignment between values and actions. Internal consistency. Foundation of self-respect.",
+                            "Morality": "Your commitment to ethical principles and doing what's right. Character core. Culturally influenced.",
+                            "Nobility": "Your capacity for honorable, dignified, and elevated conduct. Character aspiration. Transcends social station.",
+                            "Professionalism": "Your competent, ethical, and respectful conduct in work and dealings. Builds reputation. Trainable.",
+                            "Responsibility": "Your ownership of obligations and reliable follow-through. Character strength. Builds trust.",
+                            "Work Ethic": "Your commitment to effort, quality, and honest work. Character strength. Leads to accomplishment."
+                        }
+                    },
+                    "Leadership & Influence": {
+                        items: ["Business Acumen", "Coachability", "Conflict Resolution", "Diplomacy", "Framing (Reframing / Deframing)", "Investability", "Negotiation", "Persuasion", "Rapport", "Social Engineering (Nuance)", "Tact"],
+                        descriptions: {
+                            "Business Acumen": "Your understanding of commerce, strategy, and successful enterprise. Trainable. Requires systems thinking.",
+                            "Coachability": "Your openness to feedback, coaching, and improvement. Character strength. Enables growth.",
+                            "Conflict Resolution": "Your ability to facilitate dialogue and find solutions to disagreements. Trainable skill. Creates peace.",
+                            "Diplomacy": "Your skill in handling sensitive situations with tact and maintaining relationships. Essential for leadership.",
+                            "Framing (Reframing / Deframing)": "Your ability to present information and perspectives in different ways. Powerful tool for influence. Can be manipulative.",
+                            "Investability": "Your quality of being worth investing time, money, or trust in. Builds through consistency and results.",
+                            "Negotiation": "Your ability to reach mutually beneficial agreements. Trainable. Essential for relationships and business.",
+                            "Persuasion": "Your capacity to influence others' thinking and decisions. Trainable. Most effective when ethical.",
+                            "Rapport": "Your ability to build connection, trust, and ease with others. Trainable. Foundation of influence.",
+                            "Social Engineering (Nuance)": "Your understanding of social dynamics and ability to navigate complex interpersonal situations. Sophisticated skill.",
+                            "Tact": "Your skill in handling delicate situations with sensitivity and diplomacy. Trainable. Essential for relationships."
+                        }
+                    },
+                    "Self-Mastery & Regulation": {
+                        items: ["Breath Awareness / Control", "Commitment / Decisiveness", "Decision", "Delayed Gratification", "Direction / Navigation", "Focus", "Follow Through", "Intention", "Openness and Vulnerability", "Patience", "Planning", "Prioritization (Sequence)", "Release", "Self-Regulation", "Surrender"],
+                        descriptions: {
+                            "Commitment / Decisiveness": "Your ability to decide clearly and commit fully to choices. Character strength. Essential for achievement.",
+                            "Decision": "Your capacity to choose among options and commit to direction. Trainable. Improves with practice.",
+                            "Delayed Gratification": "Your ability to forego immediate rewards for greater future benefits. Foundational for success. Trainable.",
+                            "Direction / Navigation": "Your sense of where you're going and ability to chart course toward goals. Requires vision and planning.",
+                            "Focus": "Your ability to concentrate attention on priorities without distraction. Trainable. Enhanced by intention and elimination.",
+                            "Follow Through": "Your completion of commitments and see-through of projects. Character strength. Builds reputation.",
+                            "Intention": "Your clarity about what you want and purposeful action toward it. Focuses energy. Trainable.",
+                            "Openness and Vulnerability": "Your willingness to be seen, risk being hurt, and let others in. Character strength. Enables connection.",
+                            "Patience": "Your tolerance for delay, difficulty, and slower processes. Character strength. Enables persistence.",
+                            "Planning": "Your ability to organize, strategize, and prepare for future action. Trainable skill. Essential for achievement.",
+                            "Prioritization (Sequence)": "Your ability to order activities by importance and sequence them effectively. Trainable. Maximizes impact.",
+                            "Release": "Your capacity to let go of control, outcomes, and what you can't change. Liberating practice. Reduces suffering.",
+                            "Self-Regulation": "Your ability to manage impulses, emotions, and behavior toward goals. Character strength. Trainable.",
+                            "Surrender": "Your willingness to yield, accept what is, and stop struggling. Paradoxically empowering. Enables peace.",
+                            "Breath Awareness / Control": "Your ability to sense your breath and use it as a regulatory tool. Pranayama-level breathing control. Understanding breath-emotion connection. Breathwork as gateway to parasympathetic activation. Fundamental to presence, anxiety regulation, and somatic awareness. Trainable through practice."
+                        }
+                    },
+                    "Growth & Transcendence": {
+                        items: ["Accomplishment", "Belief", "Fulfilment", "Healing / Health", "Oneness / Unity", "Peace", "Personal Growth", "Purpose / Meaning", "Re-Birth / Evolution", "Self Belief", "Self Love", "Spirit", "Spirituality", "Transcendence", "Values", "Your Zone of Genius / Superpower / Core Strengths", "Zen (Calmness)"],
+                        descriptions: {
+                            "Accomplishment": "Your sense of having achieved, completed, and succeeded. Builds self-efficacy. Essential for satisfaction.",
+                            "Belief": "Your confidence in possibilities and your capacity to manifest them. Shapes reality. Self-fulfilling.",
+                            "Fulfilment": "Your sense of satisfaction, meaning, and living fully. Highest aspiration. Different from happiness.",
+                            "Healing / Health": "Your capacity to recover, restore wholeness, and maintain well-being. Physical and psychological. Ongoing practice.",
+                            "Oneness / Unity": "Your sense of connection to all things and absence of separation. Spiritual experience. Transcends ego.",
+                            "Peace": "Your inner calm, absence of conflict, and equanimity. Highest state. Built through acceptance.",
+                            "Personal Growth": "Your commitment to learning, evolving, and becoming more. Lifelong journey. Essential for fulfillment.",
+                            "Purpose / Meaning": "Your sense of direction, significance, and why your life matters. Essential for well-being. Self-created.",
+                            "Re-Birth / Evolution": "Your capacity to transform, start fresh, and evolve into new forms. Ongoing possibility. Requires courage.",
+                            "Self Belief": "Your confidence in your abilities, worth, and potential. Foundation for achievement. Trainable.",
+                            "Self Love": "Your acceptance, appreciation, and care toward yourself. Foundation for healthy relationships. Trainable.",
+                            "Spirit": "Your connection to something transcendent, meaningful, or sacred. Varies individually. Essential for many.",
+                            "Spirituality": "Your engagement with meaning, transcendence, and connection beyond material. Broader than religion. Innate.",
+                            "Transcendence": "Your capacity to go beyond limitations and access higher consciousness. Possible state. Trainable.",
+                            "Values": "Your core principles, what matters most, and what you stand for. Foundation of identity. Self-defined.",
+                            "Your Zone of Genius / Superpower / Core Strengths": "The intersection of what you're naturally gifted at, what you love, and what creates impact. Unique to you. Discoverable.",
+                            "Zen (Calmness)": "Your state of peaceful presence, acceptance, and non-resistance. Trainable state. Foundational for peace."
+                        }
+                    },
+                    "Psychological Awareness": {
+                        items: ["Addiction", "Anxiety", "Avoidance", "Blockages", "Fear", "Habit", "Hedonism", "Instinct", "Mental and Emotional Baggage", "Pleasure", "Primal Needs / Survival", "Resilience", "Stress", "Terror", "Toxicity"],
+                        descriptions: {
+                            "Addiction": "Your capacity to recognize compulsive attachment to substances, behaviors, or patterns. Requires honest self-assessment. Treatable.",
+                            "Anxiety": "Your awareness of nervousness, worry, and anticipatory stress. Normal response; problematic when excessive. Manageable.",
+                            "Avoidance": "Your recognition of patterns where you avoid discomfort, conflict, or difficult tasks. Universal; addressable.",
+                            "Blockages": "Your awareness of internal obstacles, resistances, and what stops your flow. Psychological and energetic. Releasable.",
+                            "Fear": "Your recognition of threat and activation of self-protection. Adaptive and protective; problematic when excessive.",
+                            "Habit": "Your awareness of repeated patterns and automatic behaviors. Trainable; can be changed.",
+                            "Hedonism": "Your pursuit of pleasure, sensory experience, and enjoyment. Natural; balance needed.",
+                            "Instinct": "Your primal responses and innate survival behaviors. Reliable; can be overridden.",
+                            "Mental and Emotional Baggage": "Your awareness of unresolved patterns, trauma, and old wounds you carry. Acknowledgment enables healing.",
+                            "Pleasure": "Your capacity to experience and appreciate positive sensations and states. Essential for well-being.",
+                            "Primal Needs / Survival": "Your awareness of foundational needs for safety, sustenance, and security. Maslow's foundation.",
+                            "Resilience": "Your capacity to recover from adversity and bounce back. Trainable. Built through challenge.",
+                            "Stress": "Your awareness of strain and pressure affecting your system. Normal; chronic is problematic.",
+                            "Terror": "Your recognition of extreme fear and survival-level threat. Appropriate response to real danger.",
+                            "Toxicity": "Your awareness of poisonous, harmful, or draining influences in your life. Recognition enables removal."
+                        }
+                    },
+                    "Cognitive & Practical Skills": {
+                        items: ["Common Sense", "Depth", "Detail", "Efficiency", "Expectation", "Experience", "Feedback Loops", "Humor", "Key Performance Indicators", "Leverage", "Manners / Political Correctness", "Maturity", "Minimalism", "Observation", "Opportunity Cost / Sunk Costs", "Organization", "Pragmatism", "Resourcefulness", "Roles", "Sarcasm", "Simplicity", "Technology", "Traits", "Utility", "Wit"],
+                        descriptions: {
+                            "Common Sense": "Your practical wisdom and ability to make sensible, reasonable decisions. Often underrated. Based on experience.",
+                            "Depth": "Your ability to go deep, explore fully, and achieve profundity. Trainable. Requires sustained attention.",
+                            "Detail": "Your attention to small elements, specifics, and precision. Varies by individual. Valuable for certain roles.",
+                            "Efficiency": "Your ability to accomplish goals with minimal waste of time or resources. Trainable. Requires systems thinking.",
+                            "Expectation": "Your ability to anticipate what's likely and prepare accordingly. Based on pattern recognition.",
+                            "Experience": "Your accumulated direct engagement with life, work, and learning. Teacher. Often undervalued.",
+                            "Feedback Loops": "Your awareness of how inputs affect outputs and cycles of cause-and-effect. Essential for systems thinking.",
+                            "Humor": "Your ability to find and express the funny, light, and absurd. Psychological resilience tool. Connective.",
+                            "Key Performance Indicators": "Your ability to identify and track what matters most in outcomes. Trainable skill. Essential for leadership.",
+                            "Leverage": "Your ability to use minimal effort to produce maximum effect. Multiplies impact. Strategic thinking.",
+                            "Manners / Political Correctness": "Your awareness of social norms and respectful communication. Varies by culture. Enables smooth interaction.",
+                            "Maturity": "Your ability to act with wisdom, responsibility, and emotional development. Develops over time. Character asset.",
+                            "Minimalism": "Your preference for simplicity, essentials, and elimination of excess. Increasingly valued. Frees resources.",
+                            "Observation": "Your detailed noticing of what's happening in your environment and experience. Trainable. Foundational for learning.",
+                            "Opportunity Cost / Sunk Costs": "Your recognition that choosing one thing means losing another and past investments don't justify future losses. Essential for good decisions.",
+                            "Organization": "Your ability to arrange, systematize, and create order. Trainable. Creates efficiency.",
+                            "Pragmatism": "Your practical, results-oriented approach focused on what works. Balances idealism. Effective.",
+                            "Resourcefulness": "Your ability to work with what you have and find creative solutions. Trainable. Essential for resilience.",
+                            "Roles": "Your awareness of different personas and contexts you inhabit. Psychological flexibility. Normal.",
+                            "Sarcasm": "Your use of irony and wit to communicate, usually with underlying truth. Can alienate if excessive.",
+                            "Simplicity": "Your ability to reduce complexity to essentials. Valuable. Requires clarity.",
+                            "Technology": "Your ability to use, understand, and leverage tools and systems. Increasingly essential. Trainable.",
+                            "Traits": "Your recognition of consistent patterns of thought, feeling, and behavior. Self-awareness.",
+                            "Utility": "Your focus on function and practical value. Balances aesthetics. Practical orientation.",
+                            "Wit": "Your quick, clever intelligence and sharp humor. Connective. Can alienate if aggressive."
+                        }
+                    },
+                    "Physical & Embodied Action": {
+                        items: ["Acceleration", "Coordination", "Courage", "Excretion (Waste elimination, Sweat, Oils)", "Fine Motor Dexterity", "Gesture Language", "Maternity / Paternity", "Pain Tolerance / Acceptance", "Physical Fitness", "Rhythm", "Somatic Expression (Posture, Facial Expression)", "Speed", "Strength / Fragility", "Vocal Control (Tone, Resonance, Cadence)"],
+                        descriptions: {
+                            "Acceleration": "Your ability to speed up, increase intensity, and drive forward momentum. Requires energy and focus. Risk of burnout.",
+                            "Coordination": "Your ability to synchronize different movements and systems. Trainable. Enhanced through practice.",
+                            "Courage": "Your ability to face fear and act despite danger. Not absence of fear. Builds through practice.",
+                            "Excretion (Waste elimination, Sweat, Oils)": "Your body's ability to release toxins, regulate temperature, and eliminate what's not needed. Detoxification. Essential for health.",
+                            "Maternity / Paternity": "Your capacity to nurture, protect, and guide others (parental archetype). Transcends biological parenthood. Developmental capacity.",
+                            "Physical Fitness": "Your level of health, strength, endurance, and physical capability. Trainable. Essential for longevity.",
+                            "Rhythm": "Your sense of tempo, timing, and coordination with natural cycles. Inherent; trainable. Essential for flow.",
+                            "Speed": "Your ability to move, think, and act quickly. Partly innate; partly trainable. Context-dependent value.",
+                            "Strength / Fragility": "Your physical power and capacity versus your delicateness and vulnerability. Both valuable. Paradoxical.",
+                            "Fine Motor Dexterity": "Your precision, control, and skill in small, intricate movements. Hands, fingers, eyes. Developed through practice and repetition. Essential for craftsmanship, artistry, and technical work. Varies by training and natural aptitude.",
+                            "Gesture Language": "Your ability to communicate through body language, hand gestures, and movement. Non-verbal expression. Varies culturally. Can be congruent or incongruent with spoken words. Trainable through awareness and practice.",
+                            "Somatic Expression (Posture, Facial Expression)": "Your embodied expressiveness through posture, facial expression, and physical presence. How your body tells your emotional and psychological story. Authentic versus defended postures. Facial micro-expressions. Trainable through somatic awareness and practice.",
+                            "Vocal Control (Tone, Resonance, Cadence)": "Your ability to modulate voice tone, resonance, pitch, speaking cadence, and vocal stamina. Critical for presence, influence, and authentic communication. Often trained but underestimated. Affects how you're perceived and your impact.",
+                            "Pain Tolerance / Acceptance": "Your capacity to experience pain without being overwhelmed and your ability to accept pain as information. Distinct from resilience. Related to pain threshold and pain acceptance approaches. Trainable through somatic practices and mindfulness."
+                        }
+                    },
+                    "Existential & Spiritual": {
+                        items: ["Adventure", "Appreciation", "Boundaries", "Culture", "Existential Hunger", "Formlessness", "Freedom", "Horticulture", "Infinite Abundance", "Luck", "Nature", "Normalization", "Possibility", "Power Dynamics Sensing", "Purity", "Sanity"],
+                        descriptions: {
+                            "Adventure": "Your willingness to explore, take risks, and embrace new experiences. Keeps life vital. Requires courage.",
+                            "Appreciation": "Your capacity to notice, value, and feel grateful for what is. Transforms experience. Trainable.",
+                            "Boundaries": "Your ability to define limits, protect yourself, and say no. Essential for health. Trainable.",
+                            "Culture": "Your connection to cultural heritage, values, and collective meaning. Identity. Varies individually.",
+                            "Formlessness": "Your comfort with ambiguity, emptiness, and non-structure. Advanced psychological state. Liberating.",
+                            "Freedom": "Your sense of autonomy, choice, and liberation. Paradoxical—more chosen responsibility, more free. Philosophical.",
+                            "Horticulture": "Your connection to nature, growing things, and earth-based practices. Grounding. Therapeutic.",
+                            "Infinite Abundance": "Your belief in limitless possibilities and inexhaustible supply. Mindset. Self-fulfilling.",
+                            "Luck": "Your perception of chance, fortune, and serendipity. Mindset. Affects expectations and openness.",
+                            "Nature": "Your connection to natural world, wilderness, and living systems. Restorative. Essential for well-being.",
+                            "Normalization": "Your process of integrating experiences and making sense of what happened. Psychological resilience. Ongoing.",
+                            "Possibility": "Your recognition of potential futures and what could be. Hopeful stance. Enables vision.",
+                            "Purity": "Your appreciation for innocence, cleanliness, and unmixed essence. Varies individually. Can be limiting.",
+                            "Sanity": "Your capacity for clear thinking, emotional regulation, and healthy reality contact. Foundation. Often taken for granted.",
+                            "Existential Hunger": "Your deep drive to find meaning, purpose, and existential significance. Distinct from just 'purpose/meaning'—this is the hunger itself, the existential yearning. Manifests as restlessness if unfed, as aliveness when engaged with meaning-making. Can't be bypassed; must be honored.",
+                            "Power Dynamics Sensing": "Your real-time felt sense of who has power in a situation and how power is flowing. Distinct from status awareness—this is the dynamic, moment-to-moment experience of power differential. Who feels safe, who's being deferred to, who's being silenced. Trainable through social awareness and emotional attunement."
+                        }
+                    }
+                }
+            }
+        };
+
+        let currentFilter = 'all';
+        let searchTerm = '';
+        let expandedSections = { think: true, decide: true, act: true };
+
+        function renderDashboard() {
+            const dashboard = document.getElementById('dashboard');
+            dashboard.innerHTML = '';
+
+            Object.entries(sensoryData).forEach(([key, data]) => {
+                if (currentFilter !== 'all' && currentFilter !== key) return;
+                const card = createSectionCard(key, data);
+                dashboard.appendChild(card);
+            });
+
+            if (dashboard.children.length === 0) {
+                dashboard.innerHTML = '<div class="no-results">No results found. Try adjusting your search or filters.</div>';
+            }
+        }
+
+        function createSectionCard(key, data) {
+            const card = document.createElement('div');
+            card.className = 'section-card';
+            const isExpanded = expandedSections[key];
+            
+            let content = `<div class="section-header ${key}" onclick="toggleSection('${key}')">
+                <div><div>${data.name}</div><div class="section-count">${data.count} dimensions</div></div>
+                <div class="toggle-icon ${!isExpanded ? 'collapsed' : ''}">▼</div>
+            </div>
+            <div class="section-content ${!isExpanded ? 'hidden' : ''}">
+                ${renderSubcategories(key, data)}
+            </div>`;
+            
+            card.innerHTML = content;
+            return card;
+        }
+
+        function renderSubcategories(sectionKey, data) {
+            let html = '';
+            Object.entries(data.subcategories).forEach(([subcategoryName, subcategoryData]) => {
+                const items = subcategoryData.items || subcategoryData;
+                const filteredItems = items.filter(item => {
+                    if (!searchTerm) return true;
+                    const term = searchTerm.toLowerCase();
+                    const itemName = item.toLowerCase();
+                    const description = data.subcategories[subcategoryName].descriptions[item].toLowerCase();
+                    return itemName.includes(term) || description.includes(term);
+                });
+                if (filteredItems.length === 0 && searchTerm) return;
+
+                html += `<div class="subcategory">
+                    <div class="subcategory-title">${subcategoryName}</div>
+                    <div class="items-list">
+                        ${filteredItems.map(item => `<div class="item ${sectionKey}" onclick="showDetail('${item.replace(/'/g, "\\'")}', '${sectionKey}', '${subcategoryName.replace(/'/g, "\\'")}', '${data.subcategories[subcategoryName].descriptions[item].replace(/'/g, "\\'")}')">${item}</div>`).join('')}
+                    </div>
+                </div>`;
+            });
+            return html || '<div class="no-results">No items found.</div>';
+        }
+
+        function toggleSection(key) {
+            expandedSections[key] = !expandedSections[key];
+            renderDashboard();
+        }
+
+        function showDetail(item, sectionKey, subcategory, description) {
+            const sectionName = sensoryData[sectionKey].name;
+            const modalBody = document.getElementById('modalBody');
+            
+            modalBody.innerHTML = `
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+                <div class="modal-category ${sectionKey}">${sectionName}</div>
+                <div class="modal-subcategory">${subcategory}</div>
+                <h2 class="modal-title">${item}</h2>
+                <p class="modal-description">${description}</p>
+            `;
+            
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        document.getElementById('detailModal').addEventListener('click', (e) => {
+            if (e.target.id === 'detailModal') closeModal();
+        });
+
+        document.querySelectorAll('.btn-filter').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentFilter = e.target.dataset.filter;
+                renderDashboard();
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchTerm = e.target.value;
+            renderDashboard();
+        });
+
+        renderDashboard();
+    </script>
+</body>
+</html>
